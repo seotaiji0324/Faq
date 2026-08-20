@@ -196,6 +196,26 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.search-box .voice-search-button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.search-box .voice-search-button:hover {
+  background: var(--accent-dark);
+}
+
+.search-feedback {
+  margin: 10px auto 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .topic-strip {
   position: relative;
   z-index: 5;

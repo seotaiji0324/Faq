@@ -17,6 +17,7 @@ import {
   Waveform,
   X,
 } from "@phosphor-icons/react";
+import { findClosestFaq } from "./faq-match.js";
 
 const topicCards = [
   { label: "접수 확인", keyword: "접수", icon: ListChecks },
@@ -48,6 +49,7 @@ export function App() {
   const [error, setError] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
+  const [searchFeedback, setSearchFeedback] = useState("");
   const [dataStatus, setDataStatus] = useState("Databricks 연결 중");
   const audioRef = useRef(null);
 
@@ -126,7 +128,23 @@ export function App() {
 
   function chooseTopic(keyword) {
     setQuery(keyword);
+    setSearchFeedback("");
     document.getElementById("faq-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleVoiceSearch(event) {
+    event.preventDefault();
+    const matchedFaq = findClosestFaq(query, faqs);
+
+    if (!matchedFaq) {
+      setSearchFeedback("비슷한 FAQ를 찾지 못했습니다. 다른 표현으로 질문해 주세요.");
+      return;
+    }
+
+    setQuery(matchedFaq.question);
+    setSearchFeedback(`“${matchedFaq.question}” 답변을 음성으로 안내합니다.`);
+    selectFaq(matchedFaq);
+    document.getElementById("support-answer")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   return (
@@ -155,20 +173,35 @@ export function App() {
           <div className="hero-shade" aria-hidden="true" />
           <div className="hero-content">
             <h1 id="hero-title">무엇을 도와드릴까요?</h1>
-            <label className="search-box">
+            <form className="search-box" onSubmit={handleVoiceSearch}>
               <MagnifyingGlass size={22} aria-hidden="true" />
               <span className="sr-only">FAQ 검색</span>
               <input
+                aria-label="FAQ 검색"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setSearchFeedback("");
+                }}
                 placeholder="질문 또는 키워드를 검색해 보세요"
               />
               {query && (
-                <button type="button" onClick={() => setQuery("")} aria-label="검색어 지우기">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setSearchFeedback("");
+                  }}
+                  aria-label="검색어 지우기"
+                >
                   <X size={18} />
                 </button>
               )}
-            </label>
+              <button className="voice-search-button" type="submit" aria-label="유사한 FAQ 음성 답변 듣기">
+                <Waveform size={20} weight="bold" />
+              </button>
+            </form>
+            {searchFeedback && <p className="search-feedback" role="status">{searchFeedback}</p>}
           </div>
         </section>
 

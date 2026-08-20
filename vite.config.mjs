@@ -2,7 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { databricksApiPlugin } from "./server/databricks.mjs";
 
+const repositoryName = process.env.GITHUB_REPOSITORY?.split("/")[1];
+const pagesBase = process.env.GITHUB_ACTIONS && repositoryName ? `/${repositoryName}/` : "/";
+
 export default defineConfig({
+  base: pagesBase,
   build: {
     outDir: "dist/client",
   },

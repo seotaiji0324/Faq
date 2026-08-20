@@ -25,6 +25,17 @@ const topicCards = [
   { label: "개인정보 보호", keyword: "개인정보", icon: ShieldCheck, accent: true },
 ];
 
+const assetBase = import.meta.env.BASE_URL || "/";
+const faqDataUrl = import.meta.env.PROD ? `${assetBase}data/faqs.json` : "/api/faqs";
+
+function resolveAudioUrl(audioUrl) {
+  if (!audioUrl || /^(?:https?:)?\/\//.test(audioUrl) || audioUrl.startsWith("/")) {
+    return audioUrl;
+  }
+
+  return `${assetBase}${audioUrl.replace(/^\.\//, "")}`;
+}
+
 function formatFaqNumber(id) {
   return String(id).padStart(2, "0");
 }
@@ -37,6 +48,7 @@ export function App() {
   const [error, setError] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState("");
+  const [dataStatus, setDataStatus] = useState("Databricks 연결 중");
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -46,7 +58,7 @@ export function App() {
       try {
         setLoading(true);
         setError("");
-        const response = await fetch("/api/faqs", { signal: controller.signal });
+        const response = await fetch(faqDataUrl, { signal: controller.signal });
         const payload = await response.json();
 
         if (!response.ok) {
@@ -55,6 +67,7 @@ export function App() {
 
         setFaqs(payload.faqs || []);
         setSelectedId((payload.faqs || [])[0]?.faq_id ?? null);
+        setDataStatus(import.meta.env.PROD ? "Databricks 동기화본" : "Databricks 연결됨");
       } catch (loadError) {
         if (loadError.name !== "AbortError") {
           setError(loadError.message || "FAQ를 불러오지 못했습니다.");
@@ -84,7 +97,7 @@ export function App() {
 
     setAudioError("");
     audio.pause();
-    audio.src = faq.audio_url;
+    audio.src = resolveAudioUrl(faq.audio_url);
     audio.load();
 
     try {
@@ -241,10 +254,10 @@ export function App() {
 
           <aside className="assistant-card" id="support-answer" aria-live="polite">
             <div className="assistant-header">
-              <img src="/assets/support-agent.png" alt="보이스 FAQ 상담 안내원" />
+              <img src={`${assetBase}assets/support-agent.png`} alt="보이스 FAQ 상담 안내원" />
               <div>
                 <strong>FAQ 음성 안내</strong>
-                <span><CheckCircle size={14} weight="fill" /> Databricks 연결됨</span>
+                <span><CheckCircle size={14} weight="fill" /> {dataStatus}</span>
               </div>
               <Headset size={25} />
             </div>
